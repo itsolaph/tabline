@@ -235,7 +235,7 @@ def render_run(run: dict, idx: int) -> str:
         f"<td>{'yes' if t.get('erc8021_tag') else 'no'}</td><td>{esc(t.get('logs'))}</td></tr>"
         for t in run.get("transactions", []))
     return f"""
-<section id="run-{idx}">
+<section id="{esc(run.get('mode', f'run-{idx}'))}">
   <h2>{esc(title_for(run))}</h2>
   {note}
   <ul class="facts">{''.join(facts)}</ul>
@@ -290,7 +290,8 @@ def render(runs: list[dict]) -> str:
                 pass
     ident = (f'ERC-8004 agent <strong>{esc(agent_id)}</strong> in the '
              f'<a href="{ADDR}{ERC8004_REGISTRY}">Celo identity registry</a>' if agent_id else "")
-    toc = "".join(f'<li><a href="#run-{i}">{esc(title_for(r))}</a></li>' for i, r in enumerate(runs))
+    toc = "".join(f'<li><a href="#{esc(r.get("mode", f"run-{i}"))}">{esc(title_for(r))}</a></li>'
+                  for i, r in enumerate(runs))
     sections = "".join(render_run(r, i) for i, r in enumerate(runs))
     return f"""<!doctype html>
 <html lang="en">

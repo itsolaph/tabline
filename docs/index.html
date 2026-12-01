@@ -40,11 +40,11 @@ Altana session key. The calls go on a tab, the agent settles in one ERC-8021-tag
 and revoking the key cuts service in one transaction.
 This page shows the recorded runs. ERC-8004 agent <strong>10081</strong> in the <a href="https://celoscan.io/address/0x8004A169FB4a3325136EB29fA0ceB6D2e539a432">Celo identity registry</a>.
 Source and runner: <a href="https://github.com/itsolaph/tabline">github.com/itsolaph/tabline</a>.</p>
-<ul><li><a href="#run-0">Latest run: 10 calls on the tab, one settlement</a></li><li><a href="#run-1">Full lifecycle: calls, settlement, revoke, refusal</a></li><li><a href="#run-2">Local test: a second seller built from the guide</a></li></ul>
+<ul><li><a href="#traction">Latest run: 10 calls on the tab, one settlement</a></li><li><a href="#lifecycle">Full lifecycle: calls, settlement, revoke, refusal</a></li><li><a href="#seller-local-test">Local test: a second seller built from the guide</a></li></ul>
 <p>All runs are our own agent against our own seller. They show the mechanism working on mainnet,
 not outside demand.</p>
 
-<section id="run-0">
+<section id="traction">
   <h2>Latest run: 10 calls on the tab, one settlement</h2>
   
   <ul class="facts"><li>Recorded <strong>2026-12-01 17:56:48 UTC</strong></li><li>Agent wallet <a href="https://celoscan.io/address/0x5aeC9aC78bb3E045d2f85e311aD3385B8116d0c5"><code>0x5aeC9aC7…d0c5</code></a></li><li>10 calls · charged $0.20 · settled $0.20 in this run</li><li>Code <a href="https://github.com/itsolaph/tabline/tree/365ac9477934ff6280cbe008f3f9697468f1382b"><code>365ac94</code></a></li><li>Runner checks <strong>12/12</strong> passed</li></ul>
@@ -59,7 +59,7 @@ not outside demand.</p>
   </table></div>
   <details><summary>Runner checks (12/12)</summary><ul class="checks"><li class="ok">✓ <code>terms_served</code></li><li class="ok">✓ <code>key_live_onchain</code></li><li class="ok">✓ <code>all_calls_admitted</code></li><li class="ok">✓ <code>spoof_rejected_401</code></li><li class="ok">✓ <code>tab_equals_calls_times_price</code></li><li class="ok">✓ <code>settled_to_zero</code></li><li class="ok">✓ <code>settlement_credited_from_chain</code></li><li class="ok">✓ <code>ledger_delta_matches</code></li><li class="ok">✓ <code>key_still_live_after_settle</code></li><li class="ok">✓ <code>settlement_tx_tagged_8021</code></li><li class="ok">✓ <code>settlement_tx_emits_transfer</code></li><li class="ok">✓ <code>all_txs_succeeded</code></li></ul></details>
 </section>
-<section id="run-1">
+<section id="lifecycle">
   <h2>Full lifecycle: calls, settlement, revoke, refusal</h2>
   
   <ul class="facts"><li>Recorded <strong>2026-12-01 12:38:07 UTC</strong></li><li>Agent wallet <a href="https://celoscan.io/address/0x5aeC9aC78bb3E045d2f85e311aD3385B8116d0c5"><code>0x5aeC9aC7…d0c5</code></a></li><li>3 calls · charged $0.06 · settled $0.06 in this run</li><li>Code <a href="https://github.com/itsolaph/tabline/tree/ece4c5c5bd2c716dc48daf45f3a2a66dbded1980"><code>ece4c5c</code></a></li><li>Runner checks <strong>15/15</strong> passed</li></ul>
@@ -74,7 +74,7 @@ not outside demand.</p>
   </table></div>
   <details><summary>Runner checks (15/15)</summary><ul class="checks"><li class="ok">✓ <code>terms_served</code></li><li class="ok">✓ <code>key_live_onchain</code></li><li class="ok">✓ <code>three_calls_admitted</code></li><li class="ok">✓ <code>spoof_rejected_401</code></li><li class="ok">✓ <code>tab_is_six_cents</code></li><li class="ok">✓ <code>settled_to_zero</code></li><li class="ok">✓ <code>settlement_credited_from_chain</code></li><li class="ok">✓ <code>revoke_confirmed</code></li><li class="ok">✓ <code>revoke_visible_onchain</code></li><li class="ok">✓ <code>call_after_revoke_403</code></li><li class="ok">✓ <code>reason_is_no_altana_key</code></li><li class="ok">✓ <code>ledger_delta_matches</code></li><li class="ok">✓ <code>settlement_tx_tagged_8021</code></li><li class="ok">✓ <code>settlement_tx_emits_transfer</code></li><li class="ok">✓ <code>all_txs_succeeded</code></li></ul></details>
 </section>
-<section id="run-2">
+<section id="seller-local-test">
   <h2>Local test: a second seller built from the guide</h2>
   <p class="note">LOCAL TEST: a second seller process on the same host, run by us, with our own agent and a second address we control. Not a third-party seller, not traction.</p>
   <ul class="facts"><li>Recorded <strong>2026-12-01 17:53:37 UTC</strong></li><li>Agent wallet <a href="https://celoscan.io/address/0x5aec9ac78bb3e045d2f85e311ad3385b8116d0c5"><code>0x5aec9ac7…d0c5</code></a></li><li>Runner checks <strong>9/9</strong> passed</li></ul>
