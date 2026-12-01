@@ -53,6 +53,10 @@ function amount(raw: string): number {
 
 const CURRENCY_RE = /\b(USD|USDT|USDC|EUR|IDR|GBP)\b|([$€£])/i;
 const SYMBOL: Record<string, string> = { $: "USD", "€": "EUR", "£": "GBP" };
+// Connectives that a case-insensitive vendor match can pick up instead of a name.
+const STOPWORDS = new Set([
+  "por", "for", "de", "del", "el", "la", "los", "las", "con", "and", "to", "from",
+]);
 
 export function parseInvoice(text: string): ParsedInvoice {
   const t = text.replace(/\r/g, "");
@@ -115,6 +119,9 @@ export function parseInvoice(text: string): ParsedInvoice {
       /^\s*[-–:,]?\s*([A-Z][\w&.'’]*(?:\s+[A-Z][\w&.'’]*)*?(?:\s+(?:Corp|Inc|Ltd|LLC|GmbH|Co|PT|CV|Tbk)\.?)?)(?=\s+(?:total|amount|due|for|invoice)\b|\s*$|\s*\n|\s+\d)/i,
     );
     vendor = m?.[1]?.trim() || null;
+    // The match is case-insensitive, so a connective ("por", "for", "de")
+    // can come back as the vendor. It is not a name.
+    if (vendor && STOPWORDS.has(vendor.toLowerCase())) vendor = null;
   }
 
   return { vendor, invoiceNumber, date, dueDate, totalUsd, currency };

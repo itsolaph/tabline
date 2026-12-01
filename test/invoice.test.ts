@@ -27,6 +27,8 @@ test("free-form Spanish sentence", () => {
   assert.equal(r.dueDate, "2027-01-02");
   assert.equal(r.totalUsd, 1240);
   assert.equal(r.currency, "USD");
+  // A connective after the invoice number is not a vendor name.
+  assert.equal(r.vendor, null);
 });
 
 test("free-form one-liner", () => {
