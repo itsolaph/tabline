@@ -34,12 +34,15 @@ import {
 } from "@altananetwork/sdk";
 import { SelfAgent } from "@selfxyz/agent-sdk";
 import { toDataSuffix } from "@celo/attribution-tags";
+import { getAddress, isAddress } from "viem";
 import { USDT, RPC_URL, ATTRIB_CODE, usdToBase } from "./config.js";
 import { checkAltanaKey } from "./onchain.js";
 import { signRequest } from "./reqsig.js";
 
 const SESSION_PATH = process.env.TAB_SESSION_PATH ?? "./.self/tab-session.json";
-const SELLER_URL = process.env.SELLER_URL ?? "http://127.0.0.1:8791";
+const SELLER_URL = (process.env.SELLER_URL ?? "http://127.0.0.1:8791").replace(/\/+$/, "");
+/** The paid route to call; a TAB seller can sell on any path. */
+const SELLER_PATH = process.env.SELLER_PATH ?? "/api/parse";
 
 function newClient() {
   return createClient({ chains: [CELO], defaultChainId: 42220 });
@@ -199,6 +202,7 @@ async function status() {
 // ----------------------------------------------------------------- call ----
 async function call(invoiceText: string) {
   const session = loadSession();
+  const path = SELLER_PATH.startsWith("/") ? SELLER_PATH : `/${SELLER_PATH}`;
   const init = {
     method: "POST",
     body: invoiceText,
@@ -214,20 +218,38 @@ async function call(invoiceText: string) {
     await signRequest(
       requireEnv("AGENT_SESSION_KEY") as `0x${string}`,
       "POST",
-      "/api/parse",
+      path,
       invoiceText,
     ),
   );
   // Self signing only when the seller demands it (REQUIRE_SELF=true).
   const res =
     process.env.REQUIRE_SELF === "true"
-      ? await newSelfAgent().fetch(`${SELLER_URL}/api/parse`, init)
-      : await fetch(`${SELLER_URL}/api/parse`, init);
+      ? await newSelfAgent().fetch(`${SELLER_URL}${path}`, init)
+      : await fetch(`${SELLER_URL}${path}`, init);
   console.log(`HTTP ${res.status}`);
   console.log(await res.text());
 }
 
 // --------------------------------------------------------------- settle ----
+/**
+ * Where to pay: the payTo the seller publishes at GET /tab/terms, so one agent
+ * can settle with any TAB seller. SELLER_ADDRESS in the env is the fallback
+ * for a seller that publishes no terms.
+ */
+async function sellerPayTo(): Promise<string> {
+  let advertised: string | undefined;
+  try {
+    const r = await fetch(`${SELLER_URL}/tab/terms`);
+    if (r.ok) advertised = ((await r.json()) as { terms?: { payTo?: string | null } }).terms?.payTo ?? undefined;
+  } catch {
+    // no /tab/terms: fall back to the env
+  }
+  const to = advertised ?? process.env.SELLER_ADDRESS;
+  if (!to || !isAddress(to)) throw new Error(`no usable payTo (seller says ${advertised ?? "nothing"}, SELLER_ADDRESS unset)`);
+  return getAddress(to);
+}
+
 async function settle() {
   const summary = (await (await fetch(`${SELLER_URL}/tab/summary`)).json()) as {
     agents: Record<string, { outstandingUsd: number }>;
@@ -243,7 +265,7 @@ async function settle() {
     console.log("nothing outstanding; seller summary:", JSON.stringify(summary.agents));
     return;
   }
-  const sellerAddress = requireEnv("SELLER_ADDRESS");
+  const sellerAddress = await sellerPayTo();
   console.log(`settling $${mine.outstandingUsd} → ${sellerAddress}`);
 
   const client = newClient();

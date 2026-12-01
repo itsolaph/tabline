@@ -3,12 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "TAB: deferred settlement (tabs) for x402 API sellers, backed by Self Agent ID proof-of-human and Altana session-key caps on Celo mainnet.",
+  "description": "TAB: credit lines (net terms) for AI agents, collateralised by a capped Altana session key on Celo mainnet.",
   "scripts": {
     "seller": "tsx src/seller.ts",
     "agent": "tsx src/agent.ts",
     "test": "tsx --test test/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "seller:min": "tsx examples/seller-min.ts"
   },
   "dependencies": {
     "@altananetwork/sdk": "^1.1.0",

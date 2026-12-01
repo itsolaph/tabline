@@ -1,6 +1,7 @@
 /**
- * Demo-grade JSON ledger. One file, atomic-ish writes, no dependencies.
- * Tracks one tab record per agent address + a nullifier banlist.
+ * Demo-grade JSON ledger. One file, no dependencies.
+ * Tracks one tab record per agent address, the settlements credited, and a
+ * nullifier banlist. Each seller process owns one file (LEDGER_PATH).
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname } from "node:path";
@@ -19,69 +20,78 @@ interface LedgerFile {
   }[];
 }
 
-let cache: LedgerFile | null = null;
-
-function load(): LedgerFile {
-  if (cache) return cache;
-  if (existsSync(LEDGER_PATH)) {
-    cache = JSON.parse(readFileSync(LEDGER_PATH, "utf8")) as LedgerFile;
-  } else {
-    cache = { tabs: {}, bannedNullifiers: [], settlements: [] };
-  }
-  return cache;
+export interface Ledger {
+  tabFor(agent: Address): TabRecord;
+  recordCharge(agent: Address, usd?: number): void;
+  recordSettlement(agent: Address, amountUsd: number, txHash?: string): void;
+  banNullifier(nullifier: string): void;
+  bannedNullifiers(): ReadonlySet<string>;
+  allTabs(): Record<string, TabRecord>;
+  /** True if this settlement tx has already been credited to some tab. */
+  settlementSeen(txHash: string): boolean;
 }
 
-function save() {
-  if (!cache) return;
-  mkdirSync(dirname(LEDGER_PATH), { recursive: true });
-  writeFileSync(LEDGER_PATH, JSON.stringify(cache, null, 2));
+export function createLedger(path: string, defaultPriceUsd = PRICE_PER_CALL_USD): Ledger {
+  let cache: LedgerFile | null = null;
+
+  const load = (): LedgerFile => {
+    if (cache) return cache;
+    cache = existsSync(path)
+      ? (JSON.parse(readFileSync(path, "utf8")) as LedgerFile)
+      : { tabs: {}, bannedNullifiers: [], settlements: [] };
+    return cache;
+  };
+
+  const save = () => {
+    if (!cache) return;
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, JSON.stringify(cache, null, 2));
+  };
+
+  const tabFor = (agent: Address): TabRecord => {
+    const l = load();
+    const k = agent.toLowerCase();
+    if (!l.tabs[k]) l.tabs[k] = emptyTab();
+    return l.tabs[k];
+  };
+
+  return {
+    tabFor,
+    recordCharge(agent, usd = defaultPriceUsd) {
+      const t = tabFor(agent);
+      t.chargedUsd = Math.round((t.chargedUsd + usd) * 1e6) / 1e6;
+      t.chargeCount += 1;
+      t.lastChargeAt = Date.now();
+      save();
+    },
+    recordSettlement(agent, amountUsd, txHash) {
+      const t = tabFor(agent);
+      t.settledUsd = Math.round((t.settledUsd + amountUsd) * 1e6) / 1e6;
+      load().settlements.push({ at: Date.now(), agent, amountUsd, txHash });
+      save();
+    },
+    banNullifier(nullifier) {
+      load().bannedNullifiers.push(nullifier);
+      save();
+    },
+    bannedNullifiers: () => new Set(load().bannedNullifiers),
+    allTabs: () => load().tabs,
+    settlementSeen(txHash) {
+      const h = txHash.toLowerCase();
+      return load().settlements.some((x) => x.txHash?.toLowerCase() === h);
+    },
+  };
 }
 
-export function tabFor(agent: Address): TabRecord {
-  const l = load();
-  if (!l.tabs[agent.toLowerCase()]) l.tabs[agent.toLowerCase()] = emptyTab();
-  return l.tabs[agent.toLowerCase()];
-}
-
-export function recordCharge(agent: Address, usd = PRICE_PER_CALL_USD) {
-  const t = tabFor(agent);
-  t.chargedUsd = Math.round((t.chargedUsd + usd) * 1e6) / 1e6;
-  t.chargeCount += 1;
-  t.lastChargeAt = Date.now();
-  save();
-}
-
-export function recordSettlement(
-  agent: Address,
-  amountUsd: number,
-  txHash?: string,
-) {
-  const t = tabFor(agent);
-  t.settledUsd = Math.round((t.settledUsd + amountUsd) * 1e6) / 1e6;
-  load().settlements.push({
-    at: Date.now(),
-    agent,
-    amountUsd,
-    txHash,
-  });
-  save();
-}
-
-export function banNullifier(nullifier: string) {
-  load().bannedNullifiers.push(nullifier);
-  save();
-}
-
-export function bannedNullifiers(): ReadonlySet<string> {
-  return new Set(load().bannedNullifiers);
-}
-
-export function allTabs(): Record<string, TabRecord> {
-  return load().tabs;
-}
-
-/** True if this settlement tx has already been credited to some tab. */
-export function settlementSeen(txHash: string): boolean {
-  const h = txHash.toLowerCase();
-  return load().settlements.some((x) => x.txHash?.toLowerCase() === h);
-}
+/** The process-wide ledger at LEDGER_PATH. */
+const defaultLedger = createLedger(LEDGER_PATH);
+export const {
+  tabFor,
+  recordCharge,
+  recordSettlement,
+  banNullifier,
+  bannedNullifiers,
+  allTabs,
+  settlementSeen,
+} = defaultLedger;
+export { defaultLedger };

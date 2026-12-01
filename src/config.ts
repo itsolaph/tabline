@@ -13,8 +13,8 @@ export const SELF_AGENT_REGISTRY = "0xaC3DF9ABf80d0F5c020C06B04Cced27763355944";
 export const USDT = "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e";
 export const USDT_DECIMALS = 6;
 
-/** Demo per-call price in USD. $0.02/call. */
-export const PRICE_PER_CALL_USD = 0.02;
+/** Per-call price in USD. $0.02/call unless the seller sets PRICE_PER_CALL_USD. */
+export const PRICE_PER_CALL_USD = Number(process.env.PRICE_PER_CALL_USD ?? "0.02");
 /** Seller tab policy: max outstanding debt per agent, in USD. */
 export const MAX_OUTSTANDING_USD = Number(
   process.env.MAX_OUTSTANDING_USD ?? "1.00",
