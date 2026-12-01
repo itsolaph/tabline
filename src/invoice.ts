@@ -17,10 +17,13 @@ export type ParsedInvoice = {
 const MONTHS: Record<string, string> = {
   jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06",
   jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12",
+  // Spanish: first three letters cover both "ene" and "enero", "dic" and
+  // "diciembre" (feb/mar/may/jun/jul/sep/oct/nov are shared with English).
+  ene: "01", abr: "04", ago: "08", dic: "12",
 };
 
 const DATE_RE =
-  /(\d{4}-\d{2}-\d{2})|(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})|(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?\s+(\d{4})|([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/;
+  /(\d{4}-\d{2}-\d{2})|(\d{1,2})[/.](\d{1,2})[/.](\d{4})|(\d{1,2})\s+(?:de\s+)?([A-Za-z]{3})[a-z]*\.?\s+(?:de\s+|,\s*)?(\d{4})|([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(?:de\s+)?(\d{4})/;
 
 /** Normalise the first date in `s` to YYYY-MM-DD (day-first for d/m/y). */
 export function findDate(s: string): string | null {
@@ -59,15 +62,15 @@ export function parseInvoice(text: string): ParsedInvoice {
 
   // Invoice number: labelled, or an INV-style token anywhere.
   const invoiceNumber =
-    t.match(/invoice\s*(?:no\.?|number|#)\s*:?\s*([A-Z0-9][A-Z0-9\-\/]{2,})/i)?.[1] ??
-    t.match(/\b((?:INV|SJP|BILL)[-\/]?[A-Z0-9][A-Z0-9\-\/]*)\b/i)?.[1] ??
+    t.match(/invoice\s*(?:no\.?|number|#)\s*:?\s*([A-Z0-9][A-Z0-9\-/]{2,})/i)?.[1] ??
+    t.match(/\b((?:INV|HLP|BILL|REF)[-/]?[A-Z0-9][A-Z0-9\-/]*)\b/i)?.[1] ??
     null;
 
   // Total: the amount after the last "total"/"amount due" keyword.
   let totalUsd: number | null = null;
   let currency: string | null = null;
   const totals = [
-    ...t.matchAll(/(?:grand\s+total|total(?:\s+due)?|amount\s+due|balance\s+due)\s*:?\s*([^\n]{0,40})/gi),
+    ...t.matchAll(/(?:grand\s+total|total(?:\s+due)?|amount\s+due|balance\s+due|importe|por)\s*:?\s*([^\n]{0,40})/gi),
   ];
   for (const m of totals.reverse()) {
     const num = m[1].match(/(\d[\d.,]*\d|\d)/);
@@ -87,8 +90,9 @@ export function parseInvoice(text: string): ParsedInvoice {
   // Due date: after "due"; issue date: labelled Date, else the first date
   // that is not the due date.
   const dueDate = (() => {
-    // "Total due: $1,100" also says "due" — take the first one followed by a date.
-    for (const m of t.matchAll(/due(?:\s+date|\s+on|\s+by)?\s*:?\s*([^\n]{0,30})/gi)) {
+    // "Total due: $1,100" also says "due" — take the first one followed by a
+    // date. "vence el 2 de enero de 2027" is the Spanish form.
+    for (const m of t.matchAll(/(?:due(?:\s+date|\s+on|\s+by)?|vence(?:s)?(?:\s+el)?)\s*:?\s*([^\n]{0,30})/gi)) {
       const d = findDate(m[1]);
       if (d) return d;
     }

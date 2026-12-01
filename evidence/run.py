@@ -58,16 +58,16 @@ ATTRIB_CODE = os.environ.get("TAB_ATTRIB_CODE", "tab")
 INVOICES = [
     (
         "labelled",
-        "Vendor: Sinar Jaya Paper Co\n"
-        "Invoice #: SJP-2026-1143\n"
+        "Vendor: Harbor Lane Paper Co\n"
+        "Invoice #: HLP-2026-1143\n"
         "Date: 2026-11-20\n"
         "Due: 2026-12-20\n"
         "Total: $184.50\n",
     ),
     (
         "free-form",
-        "koperasi maju bersama menagih invoice INV-77 senilai 1.240,00 USD "
-        "tertanggal 3 Desember 2026, jatuh tempo 2 Januari 2027.",
+        "la cooperativa Avance Comun factura INV-77 por 1.240,00 USD "
+        "con fecha 3 de diciembre de 2026, vence el 2 de enero de 2027.",
     ),
     (
         "labelled-eur",

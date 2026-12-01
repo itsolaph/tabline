@@ -3,18 +3,30 @@ import assert from "node:assert/strict";
 import { parseInvoice, findDate } from "../src/invoice.js";
 
 test("labelled invoice", () => {
-  const r = parseInvoice(`Vendor: Sinar Jaya Paper Co
-Invoice #: SJP-2026-1143
+  const r = parseInvoice(`Vendor: Harbor Lane Paper Co
+Invoice #: HLP-2026-1143
 Date: 2026-11-20
 Total: $184.50`);
   assert.deepEqual(r, {
-    vendor: "Sinar Jaya Paper Co",
-    invoiceNumber: "SJP-2026-1143",
+    vendor: "Harbor Lane Paper Co",
+    invoiceNumber: "HLP-2026-1143",
     date: "2026-11-20",
     dueDate: null,
     totalUsd: 184.5,
     currency: "USD",
   });
+});
+
+test("free-form Spanish sentence", () => {
+  const r = parseInvoice(
+    "la cooperativa Avance Comun factura INV-77 por 1.240,00 USD " +
+      "con fecha 3 de diciembre de 2026, vence el 2 de enero de 2027.",
+  );
+  assert.equal(r.invoiceNumber, "INV-77");
+  assert.equal(r.date, "2026-12-03");
+  assert.equal(r.dueDate, "2027-01-02");
+  assert.equal(r.totalUsd, 1240);
+  assert.equal(r.currency, "USD");
 });
 
 test("free-form one-liner", () => {

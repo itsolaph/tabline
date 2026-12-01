@@ -340,8 +340,8 @@ async function register() {
 
 // ----------------------------------------------------------------- main ----
 const [cmd, ...args] = process.argv.slice(2);
-const invoiceSample = `Vendor: Sinar Jaya Paper Co
-Invoice #: SJP-2026-1143
+const invoiceSample = `Vendor: Harbor Lane Paper Co
+Invoice #: HLP-2026-1143
 Date: 2026-11-20
 Total: $184.50`;
 

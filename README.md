@@ -90,15 +90,16 @@ agent                                   seller                          Celo
    are ignored.
 
 The paid work is a small invoice parser: vendor, number, issue and due
-dates, total and currency, from labelled or free-form text. It's
-deterministic on purpose, since the point of the demo is the payment terms.
+dates, total and currency, from labelled or free-form text (English or
+Spanish dates and amounts). It's deterministic on purpose, since the point
+of the demo is the payment terms.
 
 ## Run it
 
 ```bash
 npm install
 cp .env.example .env        # fill in keys; .env is gitignored
-npm test                    # 17 tests: policy, request signing, invoice parsing
+npm test                    # 18 tests: policy, request signing, invoice parsing
 
 npm run seller              # http://127.0.0.1:8791
 npm run agent -- setup 5 7  # owner grants a $5/day, 7-day session key
