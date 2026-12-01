@@ -1,0 +1,257 @@
+{
+ "generated_at": "2026-12-01T12:38:07Z",
+ "checks": {
+  "terms_served": true,
+  "key_live_onchain": true,
+  "three_calls_admitted": true,
+  "spoof_rejected_401": true,
+  "tab_is_six_cents": true,
+  "settled_to_zero": true,
+  "settlement_credited_from_chain": true,
+  "revoke_confirmed": true,
+  "revoke_visible_onchain": true,
+  "call_after_revoke_403": true,
+  "reason_is_no_altana_key": true,
+  "ledger_delta_matches": true,
+  "settlement_tx_tagged_8021": true,
+  "settlement_tx_emits_transfer": true,
+  "all_txs_succeeded": true
+ },
+ "checks_ok": true,
+ "seller": "https://<tab-api endpoint in ERC-8004 agent 10081>",
+ "wallet": "0x5aeC9aC78bb3E045d2f85e311aD3385B8116d0c5",
+ "repo_head": "ece4c5c5bd2c716dc48daf45f3a2a66dbded1980",
+ "chain_id": 42220,
+ "price_usd_per_call": 0.02,
+ "start_outstanding_usd": 0.0,
+ "ledger": {
+  "before": {
+   "chargedUsd": 0.62,
+   "settledUsd": 0.62,
+   "chargeCount": 31
+  },
+  "after": {
+   "chargedUsd": 0.68,
+   "settledUsd": 0.68,
+   "chargeCount": 34
+  },
+  "charged_delta_usd": 0.06,
+  "settled_delta_usd": 0.06,
+  "calls_delta": 3
+ },
+ "steps": [
+  {
+   "label": "terms",
+   "transport": "http",
+   "cmd": "GET https://<tab-api endpoint in ERC-8004 agent 10081>/",
+   "at": "2026-12-01T12:35:37Z",
+   "duration_ms": 13,
+   "status": 200,
+   "body": "{\"service\":\"TAB \u2014 net terms for agents\",\"chain\":\"celo-mainnet (42220)\",\"erc8004AgentId\":10081,\"terms\":{\"priceUsdPerCall\":0.02,\"creditLimitUsd\":1,\"settleIn\":\"USDT\",\"payTo\":\"0x8AfF3725eAe66039682cd635A1E80bC07b233882\"},\"admission\":[\"x-tab-wallet: your Altana wallet\",\"x-tab-session-key: the session public key granted on it\",\"x-tab-ts + x-tab-sig: session-key signature over method, path, body hash, ts\"],\"routes\":{\"POST /api/parse\":\"invoice text -> fields, charged to your tab\",\"GET /tab/summary\":\"open tabs\",\"POST /tab/settle-record\":\"{agent, txHash} -> credited from onchain Transfer logs\",\"GET /tab/health\":\"liveness + chain head\"},\"source\":\"https://github.com/itsolaph/tabline\"}",
+   "expected_status": 200,
+   "ok": true
+  },
+  {
+   "label": "key-state",
+   "transport": "cli",
+   "cmd": "npm run --silent agent -- status",
+   "at": "2026-12-01T12:35:40Z",
+   "duration_ms": 2210,
+   "exit_code": 0,
+   "stdout": "altana wallet: 0x5aeC9aC78bb3E045d2f85e311aD3385B8116d0c5\nsession pubkey: 0x0419eeb394096e404da5a4065e7ceddeb545ec360340bde0cf02d50b3286173fae25fb23abfb838bdaf30dc47235f7b03a6eb0136bfa93e41f904b07db1f7ca0ca\nsession expiry: 2026-12-11T12:34:48.000Z\nonchain: key on account = true | keystore entry valid = true | key expiry = 2026-12-11T12:34:48.000Z\ncap: 5 USDT per day (0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e)\nallowed call: 0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e transfer(address,uint256)\nself: not configured (REQUIRE_SELF=false admission)",
+   "stderr": "",
+   "expected_exit": 0,
+   "ok": true
+  },
+  {
+   "label": "call-labelled",
+   "transport": "cli",
+   "cmd": "npm run --silent agent -- call Vendor: Harbor Lane Paper Co\nInvoice #: HLP-2026-1143\nDate: 2026-11-20\nDue: 2026-12-20\nTotal: $184.50\n",
+   "at": "2026-12-01T12:35:42Z",
+   "duration_ms": 2345,
+   "exit_code": 0,
+   "stdout": "HTTP 200\n{\"ok\":true,\"invoice\":{\"vendor\":\"Harbor Lane Paper Co\",\"invoiceNumber\":\"HLP-2026-1143\",\"date\":\"2026-11-20\",\"dueDate\":\"2026-12-20\",\"totalUsd\":184.5,\"currency\":\"USD\"},\"priceUsd\":0.02,\"outstandingUsd\":0.02,\"limitUsd\":1,\"settledNote\":\"settle via POST /tab/settle (agent-initiated)\"}",
+   "stderr": "",
+   "expected_exit": 0,
+   "ok": true
+  },
+  {
+   "label": "call-free-form",
+   "transport": "cli",
+   "cmd": "npm run --silent agent -- call la cooperativa Avance Comun factura INV-77 por 1.240,00 USD con fecha 3 de diciembre de 2026, vence el 2 de enero de 2027.",
+   "at": "2026-12-01T12:35:44Z",
+   "duration_ms": 2065,
+   "exit_code": 0,
+   "stdout": "HTTP 200\n{\"ok\":true,\"invoice\":{\"vendor\":null,\"invoiceNumber\":\"INV-77\",\"date\":\"2026-12-03\",\"dueDate\":\"2027-01-02\",\"totalUsd\":1240,\"currency\":\"USD\"},\"priceUsd\":0.02,\"outstandingUsd\":0.04,\"limitUsd\":1,\"settledNote\":\"settle via POST /tab/settle (agent-initiated)\"}",
+   "stderr": "",
+   "expected_exit": 0,
+   "ok": true
+  },
+  {
+   "label": "call-labelled-eur",
+   "transport": "cli",
+   "cmd": "npm run --silent agent -- call Vendor: Nordwind Logistik GmbH\nInvoice No: NW-2026-0912\nIssue date: 2026-11-28\nPayment due: 2026-12-12\nAmount due: EUR 3,980.00\n",
+   "at": "2026-12-01T12:35:46Z",
+   "duration_ms": 2092,
+   "exit_code": 0,
+   "stdout": "HTTP 200\n{\"ok\":true,\"invoice\":{\"vendor\":\"Nordwind Logistik GmbH\",\"invoiceNumber\":\"NW-2026-0912\",\"date\":\"2026-11-28\",\"dueDate\":\"2026-12-12\",\"totalUsd\":null,\"currency\":\"EUR\"},\"priceUsd\":0.02,\"outstandingUsd\":0.06,\"limitUsd\":1,\"settledNote\":\"settle via POST /tab/settle (agent-initiated)\"}",
+   "stderr": "",
+   "expected_exit": 0,
+   "ok": true
+  },
+  {
+   "label": "spoof-headers",
+   "transport": "http",
+   "cmd": "POST https://<tab-api endpoint in ERC-8004 agent 10081>/api/parse",
+   "at": "2026-12-01T12:35:46Z",
+   "duration_ms": 12,
+   "status": 401,
+   "body": "{\"error\":\"bad_signature\"}",
+   "expected_status": 401,
+   "ok": true
+  },
+  {
+   "label": "summary-pre",
+   "transport": "http",
+   "cmd": "GET https://<tab-api endpoint in ERC-8004 agent 10081>/tab/summary",
+   "at": "2026-12-01T12:35:46Z",
+   "duration_ms": 11,
+   "status": 200,
+   "body": "{\"policy\":{\"maxOutstandingUsd\":1},\"agents\":{\"0x5aec9ac78bb3e045d2f85e311ad3385b8116d0c5\":{\"chargedUsd\":0.68,\"settledUsd\":0.62,\"outstandingUsd\":0.06,\"limitUsd\":1,\"calls\":34,\"lastChargeAt\":\"2026-12-01T12:35:46.537Z\"}}}",
+   "expected_status": 200,
+   "ok": true
+  },
+  {
+   "label": "settle",
+   "transport": "cli",
+   "cmd": "npm run --silent agent -- settle",
+   "at": "2026-12-01T12:35:54Z",
+   "duration_ms": 7524,
+   "exit_code": 0,
+   "stdout": "settling $0.06 \u2192 0x8AfF3725eAe66039682cd635A1E80bC07b233882\nexecute: {\n  \"callsId\": \"0x9b3c62e15a8c3d3e7618f92598ba08132ce50b6b05db036ea47e5cf66372ffcd\",\n  \"status\": \"CONFIRMED\",\n  \"feeToken\": \"0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e\",\n  \"statusCode\": 200,\n  \"transactionHash\": \"0xac545b27f5aad817acc710c28bfdbfe7a7a132a1e1a3f93e7611bb7c551bcc47\"\n}\nseller recorded: {\"ok\":true,\"verifiedOnchainUsd\":0.06,\"settledUsd\":0.06,\"outstandingUsd\":0}",
+   "stderr": "",
+   "expected_exit": 0,
+   "ok": true
+  },
+  {
+   "label": "summary-post",
+   "transport": "http",
+   "cmd": "GET https://<tab-api endpoint in ERC-8004 agent 10081>/tab/summary",
+   "at": "2026-12-01T12:35:54Z",
+   "duration_ms": 12,
+   "status": 200,
+   "body": "{\"policy\":{\"maxOutstandingUsd\":1},\"agents\":{\"0x5aec9ac78bb3e045d2f85e311ad3385b8116d0c5\":{\"chargedUsd\":0.68,\"settledUsd\":0.68,\"outstandingUsd\":0,\"limitUsd\":1,\"calls\":34,\"lastChargeAt\":\"2026-12-01T12:35:46.537Z\"}}}",
+   "expected_status": 200,
+   "ok": true
+  },
+  {
+   "label": "revoke",
+   "transport": "cli",
+   "cmd": "npm run --silent agent -- revoke",
+   "at": "2026-12-01T12:36:00Z",
+   "duration_ms": 6318,
+   "exit_code": 0,
+   "stdout": "{\n  \"keyId\": \"0x3fa99b11c95d93e19434bee5d6544cafec47de29693f9da80bd9c3ae23faa763\",\n  \"status\": \"revoked\",\n  \"legs\": [\n    {\n      \"chainId\": 42220,\n      \"kind\": \"account\",\n      \"status\": \"CONFIRMED\",\n      \"transactionHash\": \"0xcaf6044e9d49ca81e804d2d0e2d8b8b419f1d5128aecdc350d9ee1c999adda0a\",\n      \"blockNumber\": \"84227801\"\n    },\n    {\n      \"chainId\": 42220,\n      \"kind\": \"registry\",\n      \"status\": \"CONFIRMED\",\n      \"via\": \"bundled\",\n      \"transactionHash\": \"0xcaf6044e9d49ca81e804d2d0e2d8b8b419f1d5128aecdc350d9ee1c999adda0a\",\n      \"blockNumber\": \"84227801\"\n    }\n  ],\n  \"cacheSync\": {},\n  \"transactionHash\": \"0xcaf6044e9d49ca81e804d2d0e2d8b8b419f1d5128aecdc350d9ee1c999adda0a\",\n  \"statusCode\": 200,\n  \"callsId\": \"0xa76ce75ff6b54754629fe290900e211e9c841ebae5427a6b93b2182ff0ebd332\"\n}",
+   "stderr": "",
+   "expected_exit": 0,
+   "ok": true
+  },
+  {
+   "label": "await-revoke-visible",
+   "transport": "poll",
+   "cmd": "npm run agent -- status (until 'key on account = false')",
+   "at": "2026-12-01T12:36:03Z",
+   "duration_ms": 2599,
+   "attempts": 1,
+   "stdout": "altana wallet: 0x5aeC9aC78bb3E045d2f85e311aD3385B8116d0c5\nsession pubkey: 0x0419eeb394096e404da5a4065e7ceddeb545ec360340bde0cf02d50b3286173fae25fb23abfb838bdaf30dc47235f7b03a6eb0136bfa93e41f904b07db1f7ca0ca\nsession expiry: 2026-12-11T12:34:48.000Z\nonchain: key on account = false | keystore entry valid = false | key expiry = none\ncap: 5 USDT per day (0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e)\nallowed call: 0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e transfer(address,uint256)\nself: not configured (REQUIRE_SELF=false admission)",
+   "ok": true
+  },
+  {
+   "label": "call-after-revoke",
+   "transport": "cli",
+   "cmd": "npm run --silent agent -- call Vendor: Harbor Lane Paper Co\nInvoice #: HLP-2026-1143\nDate: 2026-11-20\nDue: 2026-12-20\nTotal: $184.50\n",
+   "at": "2026-12-01T12:36:06Z",
+   "duration_ms": 3248,
+   "exit_code": 0,
+   "stdout": "HTTP 403\n{\"error\":\"no_altana_key\"}",
+   "stderr": "",
+   "expected_exit": 0,
+   "ok": true
+  }
+ ],
+ "hashes": [
+  {
+   "hash": "0x9b3c62e15a8c3d3e7618f92598ba08132ce50b6b05db036ea47e5cf66372ffcd",
+   "is_tx": false
+  },
+  {
+   "hash": "0xac545b27f5aad817acc710c28bfdbfe7a7a132a1e1a3f93e7611bb7c551bcc47",
+   "is_tx": true,
+   "status": "success",
+   "block": 84227794,
+   "from": "0x0b479179781640c1c62fe845dcaab1689cb4985c",
+   "to": "0xaf140d0416a994aebb3fa6212b16ce6700f09751",
+   "value_wei": "0",
+   "gas_used": 168317,
+   "fee_celo": 0.033664,
+   "logs": 3,
+   "erc8021_tag": true,
+   "erc8021_tag_at_end": false
+  },
+  {
+   "hash": "0x3fa99b11c95d93e19434bee5d6544cafec47de29693f9da80bd9c3ae23faa763",
+   "is_tx": false
+  },
+  {
+   "hash": "0xcaf6044e9d49ca81e804d2d0e2d8b8b419f1d5128aecdc350d9ee1c999adda0a",
+   "is_tx": true,
+   "status": "success",
+   "block": 84227801,
+   "from": "0xde3136c489b3371de8180d4c94c0238150e2c5b4",
+   "to": "0xaf140d0416a994aebb3fa6212b16ce6700f09751",
+   "value_wei": "0",
+   "gas_used": 155563,
+   "fee_celo": 0.031113,
+   "logs": 4,
+   "erc8021_tag": false,
+   "erc8021_tag_at_end": false
+  },
+  {
+   "hash": "0xa76ce75ff6b54754629fe290900e211e9c841ebae5427a6b93b2182ff0ebd332",
+   "is_tx": false
+  }
+ ],
+ "transactions": [
+  {
+   "hash": "0xac545b27f5aad817acc710c28bfdbfe7a7a132a1e1a3f93e7611bb7c551bcc47",
+   "is_tx": true,
+   "status": "success",
+   "block": 84227794,
+   "from": "0x0b479179781640c1c62fe845dcaab1689cb4985c",
+   "to": "0xaf140d0416a994aebb3fa6212b16ce6700f09751",
+   "value_wei": "0",
+   "gas_used": 168317,
+   "fee_celo": 0.033664,
+   "logs": 3,
+   "erc8021_tag": true,
+   "erc8021_tag_at_end": false
+  },
+  {
+   "hash": "0xcaf6044e9d49ca81e804d2d0e2d8b8b419f1d5128aecdc350d9ee1c999adda0a",
+   "is_tx": true,
+   "status": "success",
+   "block": 84227801,
+   "from": "0xde3136c489b3371de8180d4c94c0238150e2c5b4",
+   "to": "0xaf140d0416a994aebb3fa6212b16ce6700f09751",
+   "value_wei": "0",
+   "gas_used": 155563,
+   "fee_celo": 0.031113,
+   "logs": 4,
+   "erc8021_tag": false,
+   "erc8021_tag_at_end": false
+  }
+ ],
+ "all_steps_ok": true,
+ "mode": "lifecycle",
+ "calls": 3
+}
