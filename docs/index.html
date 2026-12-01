@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>TAB — onchain proof</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--mut:#6b6a66;--line:#e4e1da;--acc:#1f6f4a;--bad:#a23b2a;--code:#f1eee7}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--fg:#ecebe6;--mut:#9c9a93;--line:#2c2b28;--acc:#6fcf9a;--bad:#ff8a73;--code:#22211f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:2rem;margin:0 0 .25rem;letter-spacing:-.01em}
+h2{font-size:1.3rem;margin:3rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--line)}
+h3{font-size:1rem;margin:1.5rem 0 .5rem;color:var(--mut)}
+.lede{font-size:1.15rem;margin:.25rem 0 1rem}
+p,li{max-width:70ch}
+a{color:var(--acc)}
+code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:1px 4px;border-radius:3px}
+.facts{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;color:var(--mut);font-size:.92rem}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;vertical-align:top;padding:.45rem .5rem;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mut);white-space:nowrap}
+tr.bad td{color:var(--bad)}
+td code{white-space:nowrap}
+.checks{columns:2;list-style:none;padding:0}
+.checks .ok{color:var(--acc)} .checks .bad{color:var(--bad)}
+.note{border-left:3px solid var(--bad);padding:.25rem .75rem;color:var(--fg)}
+footer{margin-top:3rem;color:var(--mut);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>TAB</h1>
+<p class="lede">Credit lines for agents, collateralised by an Altana spend cap. On Celo mainnet.</p>
+<p>A seller serves an agent now and gets paid later, as long as the agent holds a live, capped
+Altana session key. The calls go on a tab, the agent settles in one ERC-8021-tagged USDT transfer,
+and revoking the key cuts service in one transaction.
+This page shows the recorded runs. ERC-8004 agent <strong>10081</strong> in the <a href="https://celoscan.io/address/0x8004A169FB4a3325136EB29fA0ceB6D2e539a432">Celo identity registry</a>.
+Source and runner: <a href="https://github.com/itsolaph/tabline">github.com/itsolaph/tabline</a>.</p>
+<ul><li><a href="#run-0">Latest run: 10 calls on the tab, one settlement</a></li><li><a href="#run-1">Full lifecycle: calls, settlement, revoke, refusal</a></li><li><a href="#run-2">Local test: a second seller built from the guide</a></li></ul>
+<p>All runs are our own agent against our own seller. They show the mechanism working on mainnet,
+not outside demand.</p>
+
+<section id="run-0">
+  <h2>Latest run: 10 calls on the tab, one settlement</h2>
+  
+  <ul class="facts"><li>Recorded <strong>2026-12-01 17:56:48 UTC</strong></li><li>Agent wallet <a href="https://celoscan.io/address/0x5aeC9aC78bb3E045d2f85e311aD3385B8116d0c5"><code>0x5aeC9aC7…d0c5</code></a></li><li>10 calls · charged $0.20 · settled $0.20 in this run</li><li>Code <a href="https://github.com/itsolaph/tabline/tree/365ac9477934ff6280cbe008f3f9697468f1382b"><code>365ac94</code></a></li><li>Runner checks <strong>12/12</strong> passed</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>Step</th><th>What it shows</th><th>Code</th><th>Result</th><th>Tx</th><th>Block</th></tr></thead>
+    <tbody><tr><td>1</td><td><code>terms</code></td><td>The seller publishes its price, credit limit and payout address.</td><td><code>HTTP 200</code></td><td>$0.02 per call · credit limit $1.00 · settle in USDT to 0x8AfF3725…3882</td><td></td><td></td></tr><tr><td>2</td><td><code>key-state</code></td><td>The agent&#x27;s session key is live on its Altana account, read from Celo.</td><td><code>exit 0</code></td><td>key on account = true · cap 5 USDT/day · expires 2026-12-11 12:40 UTC</td><td></td><td></td></tr><tr><td>3</td><td><code>call-labelled</code></td><td>Served on the tab, no payment in the request.</td><td><code>HTTP 200</code></td><td>HLP-2026-1143 · Harbor Lane Paper Co · 184.5 USD · due 2026-12-20 · tab now $0.02</td><td></td><td></td></tr><tr><td>4</td><td><code>call-free-form</code></td><td>Served on the tab, no payment in the request.</td><td><code>HTTP 200</code></td><td>INV-77 · 1240 USD · due 2027-01-02 · tab now $0.04</td><td></td><td></td></tr><tr><td>5</td><td><code>call-labelled-eur</code></td><td>Served on the tab, no payment in the request.</td><td><code>HTTP 200</code></td><td>NW-2026-0912 · Nordwind Logistik GmbH · EUR total, not converted · due 2026-12-12 · tab now $0.06</td><td></td><td></td></tr><tr><td>6</td><td><code>call-one-liner</code></td><td>Served on the tab, no payment in the request.</td><td><code>HTTP 200</code></td><td>INV-2045 · Kestrel Print Works · 312.4 USD · due 2026-12-18 · tab now $0.08</td><td></td><td></td></tr><tr><td>7</td><td><code>call-subtotal-tax</code></td><td>Served on the tab, no payment in the request.</td><td><code>HTTP 200</code></td><td>SCR/0419 · Saltmarsh Coffee Roasters Ltd · 691.2 USD · due 2026-12-24 · tab now $0.10</td><td></td><td></td></tr><tr><td>8</td><td><code>call-gbp-day-first</code></td><td>Served on the tab, no payment in the request.</td><td><code>HTTP 200</code></td><td>FJ-3310 · Fenwick Joinery Ltd · GBP total, not converted · due 2026-12-10 · tab now $0.12</td><td></td><td></td></tr><tr><td>9</td><td><code>call-usdt-hosting</code></td><td>Served on the tab, no payment in the request.</td><td><code>HTTP 200</code></td><td>RN-88812 · Relay Nine Hosting · 45 USDT · due 2026-12-15 · tab now $0.14</td><td></td><td></td></tr><tr><td>10</td><td><code>call-free-form-es-2</code></td><td>Served on the tab, no payment in the request.</td><td><code>HTTP 200</code></td><td>REF-5521 · 890.5 USD · due 2026-12-28 · tab now $0.16</td><td></td><td></td></tr><tr><td>11</td><td><code>call-free-form-de</code></td><td>Served on the tab, no payment in the request.</td><td><code>HTTP 200</code></td><td>INV-DE-204 · Lindenhof Druckerei GmbH · EUR total, not converted · due 2026-12-30 · tab now $0.18</td><td></td><td></td></tr><tr><td>12</td><td><code>call-usdc-one-liner</code></td><td>Served on the tab, no payment in the request.</td><td><code>HTTP 200</code></td><td>BILL-1907 · Copperline Studio · 2400 USDC · due 2026-12-29 · tab now $0.20</td><td></td><td></td></tr><tr><td>13</td><td><code>spoof-headers</code></td><td>Copying the public headers without the session key gets nothing.</td><td><code>HTTP 401</code></td><td>{&quot;error&quot;:&quot;bad_signature&quot;}</td><td></td><td></td></tr><tr><td>14</td><td><code>summary-pre</code></td><td>What the agent owes before it pays.</td><td><code>HTTP 200</code></td><td>owed $0.20 · lifetime: charged $0.90, settled $0.70, 45 calls</td><td></td><td></td></tr><tr><td>15</td><td><code>settle</code></td><td>One USDT transfer pays the whole tab. The seller credits only what the transaction&#x27;s Transfer logs show.</td><td><code>exit 0</code></td><td>paid $0.20 to 0x8AfF3725…3882 · seller verified $0.20 on chain</td><td><a href="https://celoscan.io/tx/0x03d3fb55d8812f81a7ded03c0271df24d9e9258b435ffc113b8c22893671210e"><code>0x03d3fb55…210e</code></a></td><td>84246999</td></tr><tr><td>16</td><td><code>summary-post</code></td><td>The tab is back to zero.</td><td><code>HTTP 200</code></td><td>owed $0.00 · lifetime: charged $0.90, settled $0.90, 45 calls</td><td></td><td></td></tr><tr><td>17</td><td><code>key-still-live</code></td><td>The session key is still live after the run, so service continues.</td><td><code>exit 0</code></td><td>key on account = true · cap 5 USDT/day · expires 2026-12-11 12:40 UTC</td><td></td><td></td></tr></tbody>
+  </table></div>
+  <h3>Transactions, re-read from chain after the run</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Hash</th><th>Block</th><th>Status</th><th>ERC-8021 tag</th><th>Logs</th></tr></thead>
+    <tbody><tr><td><a href="https://celoscan.io/tx/0x03d3fb55d8812f81a7ded03c0271df24d9e9258b435ffc113b8c22893671210e"><code>0x03d3fb55d8812f81a7ded03c0271df24d9e9258b435ffc113b8c22893671210e</code></a></td><td>84246999</td><td>success</td><td>yes</td><td>3</td></tr></tbody>
+  </table></div>
+  <details><summary>Runner checks (12/12)</summary><ul class="checks"><li class="ok">✓ <code>terms_served</code></li><li class="ok">✓ <code>key_live_onchain</code></li><li class="ok">✓ <code>all_calls_admitted</code></li><li class="ok">✓ <code>spoof_rejected_401</code></li><li class="ok">✓ <code>tab_equals_calls_times_price</code></li><li class="ok">✓ <code>settled_to_zero</code></li><li class="ok">✓ <code>settlement_credited_from_chain</code></li><li class="ok">✓ <code>ledger_delta_matches</code></li><li class="ok">✓ <code>key_still_live_after_settle</code></li><li class="ok">✓ <code>settlement_tx_tagged_8021</code></li><li class="ok">✓ <code>settlement_tx_emits_transfer</code></li><li class="ok">✓ <code>all_txs_succeeded</code></li></ul></details>
+</section>
+<section id="run-1">
+  <h2>Full lifecycle: calls, settlement, revoke, refusal</h2>
+  
+  <ul class="facts"><li>Recorded <strong>2026-12-01 12:38:07 UTC</strong></li><li>Agent wallet <a href="https://celoscan.io/address/0x5aeC9aC78bb3E045d2f85e311aD3385B8116d0c5"><code>0x5aeC9aC7…d0c5</code></a></li><li>3 calls · charged $0.06 · settled $0.06 in this run</li><li>Code <a href="https://github.com/itsolaph/tabline/tree/ece4c5c5bd2c716dc48daf45f3a2a66dbded1980"><code>ece4c5c</code></a></li><li>Runner checks <strong>15/15</strong> passed</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>Step</th><th>What it shows</th><th>Code</th><th>Result</th><th>Tx</th><th>Block</th></tr></thead>
+    <tbody><tr><td>1</td><td><code>terms</code></td><td>The seller publishes its price, credit limit and payout address.</td><td><code>HTTP 200</code></td><td>$0.02 per call · credit limit $1.00 · settle in USDT to 0x8AfF3725…3882</td><td></td><td></td></tr><tr><td>2</td><td><code>key-state</code></td><td>The agent&#x27;s session key is live on its Altana account, read from Celo.</td><td><code>exit 0</code></td><td>key on account = true · cap 5 USDT/day · expires 2026-12-11 12:34 UTC</td><td></td><td></td></tr><tr><td>3</td><td><code>call-labelled</code></td><td>Served on the tab, no payment in the request.</td><td><code>HTTP 200</code></td><td>HLP-2026-1143 · Harbor Lane Paper Co · 184.5 USD · due 2026-12-20 · tab now $0.02</td><td></td><td></td></tr><tr><td>4</td><td><code>call-free-form</code></td><td>Served on the tab, no payment in the request.</td><td><code>HTTP 200</code></td><td>INV-77 · 1240 USD · due 2027-01-02 · tab now $0.04</td><td></td><td></td></tr><tr><td>5</td><td><code>call-labelled-eur</code></td><td>Served on the tab, no payment in the request.</td><td><code>HTTP 200</code></td><td>NW-2026-0912 · Nordwind Logistik GmbH · EUR total, not converted · due 2026-12-12 · tab now $0.06</td><td></td><td></td></tr><tr><td>6</td><td><code>spoof-headers</code></td><td>Copying the public headers without the session key gets nothing.</td><td><code>HTTP 401</code></td><td>{&quot;error&quot;:&quot;bad_signature&quot;}</td><td></td><td></td></tr><tr><td>7</td><td><code>summary-pre</code></td><td>What the agent owes before it pays.</td><td><code>HTTP 200</code></td><td>owed $0.06 · lifetime: charged $0.68, settled $0.62, 34 calls</td><td></td><td></td></tr><tr><td>8</td><td><code>settle</code></td><td>One USDT transfer pays the whole tab. The seller credits only what the transaction&#x27;s Transfer logs show.</td><td><code>exit 0</code></td><td>paid $0.06 to 0x8AfF3725…3882 · seller verified $0.06 on chain</td><td><a href="https://celoscan.io/tx/0xac545b27f5aad817acc710c28bfdbfe7a7a132a1e1a3f93e7611bb7c551bcc47"><code>0xac545b27…cc47</code></a></td><td>84227794</td></tr><tr><td>9</td><td><code>summary-post</code></td><td>The tab is back to zero.</td><td><code>HTTP 200</code></td><td>owed $0.00 · lifetime: charged $0.68, settled $0.68, 34 calls</td><td></td><td></td></tr><tr><td>10</td><td><code>revoke</code></td><td>The owner revokes the session key in one transaction.</td><td><code>exit 0</code></td><td>status revoked</td><td><a href="https://celoscan.io/tx/0xcaf6044e9d49ca81e804d2d0e2d8b8b419f1d5128aecdc350d9ee1c999adda0a"><code>0xcaf6044e…da0a</code></a></td><td>84227801</td></tr><tr><td>11</td><td><code>await-revoke-visible</code></td><td>Wait until a public RPC read agrees the key is gone.</td><td><code>poll</code></td><td>key on account = false · cap 5 USDT/day · 1 read(s)</td><td></td><td></td></tr><tr><td>12</td><td><code>call-after-revoke</code></td><td>The next call is refused with a machine-readable reason.</td><td><code>HTTP 403</code></td><td>{&quot;error&quot;:&quot;no_altana_key&quot;}</td><td></td><td></td></tr></tbody>
+  </table></div>
+  <h3>Transactions, re-read from chain after the run</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Hash</th><th>Block</th><th>Status</th><th>ERC-8021 tag</th><th>Logs</th></tr></thead>
+    <tbody><tr><td><a href="https://celoscan.io/tx/0xac545b27f5aad817acc710c28bfdbfe7a7a132a1e1a3f93e7611bb7c551bcc47"><code>0xac545b27f5aad817acc710c28bfdbfe7a7a132a1e1a3f93e7611bb7c551bcc47</code></a></td><td>84227794</td><td>success</td><td>yes</td><td>3</td></tr><tr><td><a href="https://celoscan.io/tx/0xcaf6044e9d49ca81e804d2d0e2d8b8b419f1d5128aecdc350d9ee1c999adda0a"><code>0xcaf6044e9d49ca81e804d2d0e2d8b8b419f1d5128aecdc350d9ee1c999adda0a</code></a></td><td>84227801</td><td>success</td><td>no</td><td>4</td></tr></tbody>
+  </table></div>
+  <details><summary>Runner checks (15/15)</summary><ul class="checks"><li class="ok">✓ <code>terms_served</code></li><li class="ok">✓ <code>key_live_onchain</code></li><li class="ok">✓ <code>three_calls_admitted</code></li><li class="ok">✓ <code>spoof_rejected_401</code></li><li class="ok">✓ <code>tab_is_six_cents</code></li><li class="ok">✓ <code>settled_to_zero</code></li><li class="ok">✓ <code>settlement_credited_from_chain</code></li><li class="ok">✓ <code>revoke_confirmed</code></li><li class="ok">✓ <code>revoke_visible_onchain</code></li><li class="ok">✓ <code>call_after_revoke_403</code></li><li class="ok">✓ <code>reason_is_no_altana_key</code></li><li class="ok">✓ <code>ledger_delta_matches</code></li><li class="ok">✓ <code>settlement_tx_tagged_8021</code></li><li class="ok">✓ <code>settlement_tx_emits_transfer</code></li><li class="ok">✓ <code>all_txs_succeeded</code></li></ul></details>
+</section>
+<section id="run-2">
+  <h2>Local test: a second seller built from the guide</h2>
+  <p class="note">LOCAL TEST: a second seller process on the same host, run by us, with our own agent and a second address we control. Not a third-party seller, not traction.</p>
+  <ul class="facts"><li>Recorded <strong>2026-12-01 17:53:37 UTC</strong></li><li>Agent wallet <a href="https://celoscan.io/address/0x5aec9ac78bb3e045d2f85e311ad3385b8116d0c5"><code>0x5aec9ac7…d0c5</code></a></li><li>Runner checks <strong>9/9</strong> passed</li></ul>
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>Step</th><th>What it shows</th><th>Code</th><th>Result</th><th>Tx</th><th>Block</th></tr></thead>
+    <tbody><tr><td>1</td><td><code>terms</code></td><td>The seller publishes its price, credit limit and payout address.</td><td><code>HTTP 200</code></td><td>$0.01 per call · credit limit $0.03 · settle in USDT to 0x34F765Ee…19A1</td><td></td><td></td></tr><tr><td>2</td><td><code>call-1</code></td><td>Served on the tab, no payment in the request.</td><td><code>HTTP 200</code></td><td>12 words, 71 chars · tab now $0.01</td><td></td><td></td></tr><tr><td>3</td><td><code>call-2</code></td><td>Served on the tab, no payment in the request.</td><td><code>HTTP 200</code></td><td>9 words, 59 chars · tab now $0.02</td><td></td><td></td></tr><tr><td>4</td><td><code>call-3</code></td><td>Served on the tab, no payment in the request.</td><td><code>HTTP 200</code></td><td>11 words, 70 chars · tab now $0.03</td><td></td><td></td></tr><tr><td>5</td><td><code>call-over-limit</code></td><td>Over the credit limit: refused until the tab is paid.</td><td><code>HTTP 403</code></td><td>{&quot;error&quot;:&quot;tab_limit&quot;}</td><td></td><td></td></tr><tr><td>6</td><td><code>summary-pre</code></td><td>What the agent owes before it pays.</td><td><code>HTTP 200</code></td><td>owed $0.03 · lifetime: charged $0.03, settled $0.00, 3 calls</td><td></td><td></td></tr><tr><td>7</td><td><code>settle</code></td><td>One USDT transfer pays the whole tab. The seller credits only what the transaction&#x27;s Transfer logs show.</td><td><code>exit 0</code></td><td>paid $0.03 to 0x34F765Ee…19A1 · seller verified $0.03 on chain</td><td><a href="https://celoscan.io/tx/0x8b638d7be42f36ddef2c7cd58a5803c93d6f5d0feb53703cf869269f78338fcb"><code>0x8b638d7b…8fcb</code></a></td><td>84246810</td></tr><tr><td>8</td><td><code>summary-post</code></td><td>The tab is back to zero.</td><td><code>HTTP 200</code></td><td>owed $0.00 · lifetime: charged $0.03, settled $0.03, 3 calls</td><td></td><td></td></tr><tr><td>9</td><td><code>call-after-settle</code></td><td>Paying reopens the tab on the same session key.</td><td><code>HTTP 200</code></td><td>9 words, 58 chars · tab now $0.01</td><td></td><td></td></tr></tbody>
+  </table></div>
+  <h3>Transactions, re-read from chain after the run</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Hash</th><th>Block</th><th>Status</th><th>ERC-8021 tag</th><th>Logs</th></tr></thead>
+    <tbody><tr><td><a href="https://celoscan.io/tx/0x8b638d7be42f36ddef2c7cd58a5803c93d6f5d0feb53703cf869269f78338fcb"><code>0x8b638d7be42f36ddef2c7cd58a5803c93d6f5d0feb53703cf869269f78338fcb</code></a></td><td>84246810</td><td>success</td><td>yes</td><td>3</td></tr></tbody>
+  </table></div>
+  <details><summary>Runner checks (9/9)</summary><ul class="checks"><li class="ok">✓ <code>terms_advertise_own_payto</code></li><li class="ok">✓ <code>three_calls_served</code></li><li class="ok">✓ <code>over_limit_refused_tab_limit</code></li><li class="ok">✓ <code>tab_before_settle</code></li><li class="ok">✓ <code>settled_to_advertised_payto</code></li><li class="ok">✓ <code>settlement_credited_from_chain</code></li><li class="ok">✓ <code>tab_zero_after_settle</code></li><li class="ok">✓ <code>served_again_after_settle</code></li><li class="ok">✓ <code>settlement_tx_succeeded_and_tagged</code></li></ul></details>
+</section>
+<footer>
+Generated by <code>docs/build_page.py</code> from <code>evidence/run.json</code> and
+<code>evidence/runs/</code>; nothing on this page is typed by hand. Check any hash yourself:
+<code>cast receipt &lt;hash&gt; --rpc-url https://forno.celo.org</code>.
+No scripts, fonts or trackers load on this page.
+</footer>
+</main>
+</body>
+</html>
