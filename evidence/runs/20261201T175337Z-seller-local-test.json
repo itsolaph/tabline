@@ -1,0 +1,146 @@
+{
+ "generated_at": "2026-12-01T17:53:37Z",
+ "mode": "seller-local-test",
+ "note": "LOCAL TEST: a second seller process on the same host, run by us, with our own agent and a second address we control. Not a third-party seller, not traction.",
+ "seller": "http://127.0.0.1:8792",
+ "wallet": "0x5aec9ac78bb3e045d2f85e311ad3385b8116d0c5",
+ "chain_id": 42220,
+ "price_usd_per_call": 0.01,
+ "credit_limit_usd": 0.03,
+ "pay_to": "0x34F765Ee204CF45651eACB628102aDD4849919A1",
+ "checks": {
+  "terms_advertise_own_payto": true,
+  "three_calls_served": true,
+  "over_limit_refused_tab_limit": true,
+  "tab_before_settle": true,
+  "settled_to_advertised_payto": true,
+  "settlement_credited_from_chain": true,
+  "tab_zero_after_settle": true,
+  "served_again_after_settle": true,
+  "settlement_tx_succeeded_and_tagged": true
+ },
+ "checks_ok": true,
+ "steps": [
+  {
+   "label": "terms",
+   "transport": "http",
+   "cmd": "GET http://127.0.0.1:8792/tab/terms",
+   "at": "2026-12-01T17:52:17Z",
+   "duration_ms": 21,
+   "status": 200,
+   "body": "{\"service\":\"text-stats (local test seller)\",\"chain\":\"celo-mainnet (42220)\",\"terms\":{\"priceUsdPerCall\":0.01,\"creditLimitUsd\":0.03,\"settleIn\":\"USDT\",\"settleToken\":\"0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e\",\"payTo\":\"0x34F765Ee204CF45651eACB628102aDD4849919A1\"},\"admission\":[\"x-tab-wallet: your Altana wallet\",\"x-tab-session-key: the session public key granted on it\",\"x-tab-ts + x-tab-sig: session-key signature over method, path, body hash, ts\"],\"settle\":\"USDT.transfer(payTo, outstanding) from the Altana wallet, then POST /tab/settle-record {agent, txHash}\"}",
+   "expected_status": 200,
+   "ok": true
+  },
+  {
+   "label": "call-1",
+   "transport": "cli",
+   "cmd": "npm run --silent agent -- call Quarterly note to suppliers: payment terms move to net 30 from January.",
+   "at": "2026-12-01T17:52:22Z",
+   "duration_ms": 5372,
+   "exit_code": 0,
+   "stdout": "HTTP 200\n{\"ok\":true,\"stats\":{\"chars\":71,\"words\":12,\"lines\":1},\"priceUsd\":0.01,\"outstandingUsd\":0.01,\"limitUsd\":0.03}",
+   "stderr": "",
+   "expected_exit": 0,
+   "ok": true
+  },
+  {
+   "label": "call-2",
+   "transport": "cli",
+   "cmd": "npm run --silent agent -- call Delivery window confirmed for Tuesday, two pallets, dock 4.",
+   "at": "2026-12-01T17:52:25Z",
+   "duration_ms": 3211,
+   "exit_code": 0,
+   "stdout": "HTTP 200\n{\"ok\":true,\"stats\":{\"chars\":59,\"words\":9,\"lines\":1},\"priceUsd\":0.01,\"outstandingUsd\":0.02,\"limitUsd\":0.03}",
+   "stderr": "",
+   "expected_exit": 0,
+   "ok": true
+  },
+  {
+   "label": "call-3",
+   "transport": "cli",
+   "cmd": "npm run --silent agent -- call Please resend the signed purchase order with the corrected unit price.",
+   "at": "2026-12-01T17:52:34Z",
+   "duration_ms": 8186,
+   "exit_code": 0,
+   "stdout": "HTTP 200\n{\"ok\":true,\"stats\":{\"chars\":70,\"words\":11,\"lines\":1},\"priceUsd\":0.01,\"outstandingUsd\":0.03,\"limitUsd\":0.03}",
+   "stderr": "",
+   "expected_exit": 0,
+   "ok": true
+  },
+  {
+   "label": "call-over-limit",
+   "transport": "cli",
+   "cmd": "npm run --silent agent -- call Over the limit: this call should be refused until the tab is paid.",
+   "at": "2026-12-01T17:52:38Z",
+   "duration_ms": 4295,
+   "exit_code": 0,
+   "stdout": "HTTP 403\n{\"error\":\"tab_limit\",\"outstandingUsd\":0.03,\"limitUsd\":0.03}",
+   "stderr": "",
+   "expected_exit": 0,
+   "ok": true
+  },
+  {
+   "label": "summary-pre",
+   "transport": "http",
+   "cmd": "GET http://127.0.0.1:8792/tab/summary",
+   "at": "2026-12-01T17:52:38Z",
+   "duration_ms": 3,
+   "status": 200,
+   "body": "{\"policy\":{\"maxOutstandingUsd\":0.03},\"agents\":{\"0x5aec9ac78bb3e045d2f85e311ad3385b8116d0c5\":{\"chargedUsd\":0.03,\"settledUsd\":0,\"outstandingUsd\":0.03,\"limitUsd\":0.03,\"calls\":3,\"lastChargeAt\":\"2026-12-01T17:52:33.470Z\"}}}",
+   "expected_status": 200,
+   "ok": true
+  },
+  {
+   "label": "settle",
+   "transport": "cli",
+   "cmd": "npm run --silent agent -- settle",
+   "at": "2026-12-01T17:52:52Z",
+   "duration_ms": 13895,
+   "exit_code": 0,
+   "stdout": "settling $0.03 \u2192 0x34F765Ee204CF45651eACB628102aDD4849919A1\nexecute: {\n  \"callsId\": \"0xb1a9ba4e859b4102701bea878c88c2da7dc043ef6ba195430e1fe7f942f725fc\",\n  \"status\": \"CONFIRMED\",\n  \"feeToken\": \"0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e\",\n  \"statusCode\": 200,\n  \"transactionHash\": \"0x8b638d7be42f36ddef2c7cd58a5803c93d6f5d0feb53703cf869269f78338fcb\"\n}\nseller recorded: {\"ok\":true,\"verifiedOnchainUsd\":0.03,\"settledUsd\":0.03,\"outstandingUsd\":0}",
+   "stderr": "",
+   "expected_exit": 0,
+   "ok": true
+  },
+  {
+   "label": "summary-post",
+   "transport": "http",
+   "cmd": "GET http://127.0.0.1:8792/tab/summary",
+   "at": "2026-12-01T17:52:52Z",
+   "duration_ms": 2,
+   "status": 200,
+   "body": "{\"policy\":{\"maxOutstandingUsd\":0.03},\"agents\":{\"0x5aec9ac78bb3e045d2f85e311ad3385b8116d0c5\":{\"chargedUsd\":0.03,\"settledUsd\":0.03,\"outstandingUsd\":0,\"limitUsd\":0.03,\"calls\":3,\"lastChargeAt\":\"2026-12-01T17:52:33.470Z\"}}}",
+   "expected_status": 200,
+   "ok": true
+  },
+  {
+   "label": "call-after-settle",
+   "transport": "cli",
+   "cmd": "npm run --silent agent -- call After settlement: service resumes on the same session key.",
+   "at": "2026-12-01T17:52:55Z",
+   "duration_ms": 3246,
+   "exit_code": 0,
+   "stdout": "HTTP 200\n{\"ok\":true,\"stats\":{\"chars\":58,\"words\":9,\"lines\":1},\"priceUsd\":0.01,\"outstandingUsd\":0.01,\"limitUsd\":0.03}",
+   "stderr": "",
+   "expected_exit": 0,
+   "ok": true
+  }
+ ],
+ "transactions": [
+  {
+   "hash": "0x8b638d7be42f36ddef2c7cd58a5803c93d6f5d0feb53703cf869269f78338fcb",
+   "is_tx": true,
+   "status": "success",
+   "block": 84246810,
+   "from": "0x53187eab26dad0e82598d4f7ac9c349665fb2faa",
+   "to": "0xaf140d0416a994aebb3fa6212b16ce6700f09751",
+   "value_wei": "0",
+   "gas_used": 185402,
+   "fee_celo": 0.037081,
+   "logs": 3,
+   "erc8021_tag": true,
+   "erc8021_tag_at_end": false
+  }
+ ]
+}
