@@ -35,6 +35,7 @@ import {
 import { SelfAgent } from "@selfxyz/agent-sdk";
 import { toDataSuffix } from "@celo/attribution-tags";
 import { USDT, RPC_URL, ATTRIB_CODE, usdToBase } from "./config.js";
+import { checkAltanaKey } from "./onchain.js";
 import { signRequest } from "./reqsig.js";
 
 const SESSION_PATH = process.env.TAB_SESSION_PATH ?? "./.self/tab-session.json";
@@ -160,16 +161,39 @@ async function setup(opts: { spendLimitUsd: string; days: string }) {
 
 // --------------------------------------------------------------- status ----
 async function status() {
-  const agent = newSelfAgent();
-  const info = await agent.getInfo();
-  console.log(
-    "self:",
-    JSON.stringify(info, (_k, v) => (typeof v === "bigint" ? v.toString() : v), 2),
-  );
   const session = loadSession();
+  const st = await checkAltanaKey(
+    session.walletAddress as `0x${string}`,
+    session.publicKey,
+  );
   console.log("altana wallet:", session.walletAddress);
-  console.log("session expiry:", new Date(session.expiry * 1000).toISOString());
   console.log("session pubkey:", session.publicKey);
+  console.log("session expiry:", new Date(session.expiry * 1000).toISOString());
+  console.log(
+    "onchain: key on account =", st.keyOnAccount,
+    "| keystore entry valid =", st.keyStoreValid,
+    "| key expiry =", st.expiry ? new Date(st.expiry * 1000).toISOString() : "none",
+  );
+  for (const s of session.permissions.spend ?? []) {
+    console.log(
+      `cap: ${Number(s.limit) / 1e6} USDT per ${s.period} (${s.token})`,
+    );
+  }
+  for (const c of session.permissions.calls ?? []) {
+    const to = "to" in c ? c.to : "(any target)";
+    const sig = "signature" in c ? c.signature : "(any selector)";
+    console.log(`allowed call: ${to} ${sig}`);
+  }
+  // Self Agent ID is optional: only report it when the key is configured.
+  if (process.env.AGENT_PRIVATE_KEY) {
+    const info = await newSelfAgent().getInfo();
+    console.log(
+      "self:",
+      JSON.stringify(info, (_k, v) => (typeof v === "bigint" ? v.toString() : v), 2),
+    );
+  } else {
+    console.log("self: not configured (REQUIRE_SELF=false admission)");
+  }
 }
 
 // ----------------------------------------------------------------- call ----

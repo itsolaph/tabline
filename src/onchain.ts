@@ -56,6 +56,9 @@ export async function checkAltanaKey(
       if (keyOnAccount) {
         const key = await getKey(sdkClient, wallet, keyHash);
         expiry = Number(key.expiry);
+        // getKey reverts for unknown/revoked keys, so a returned entry that is
+        // unexpired is a valid KeyStore registration (expiry 0 = non-expiring).
+        keyStoreValid = expiry === 0 || expiry * 1000 > Date.now();
       }
     } else {
       // No key advertised: at least confirm the account exists onchain.

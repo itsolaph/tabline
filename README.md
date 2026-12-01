@@ -28,18 +28,27 @@ tab.
 
 ## Proven on Celo mainnet
 
-All of these are real transactions from this repo's CLI:
+Latest recorded run, 2026-12-01. Every hash below was re-read from chain with
+`cast receipt` (`status 0x1`), and the settlement calldata was checked for its
+ERC-8021 suffix — the runner is `evidence/run.py`, its output is tailor-made for
+this table.
+
+| Step | Result |
+|---|---|
+| Owner grants a session key: USDT `transfer` only, $5/day, 10 days, registered in the Celo KeyStore | [`0x30209bba…b6b`](https://celoscan.io/tx/0x30209bbae395c2b6249daa917c22e5f0785dbab1530d4b8005a1b36c32249b6b), block 84206384 |
+| 3 API calls on the tab, $0.02 each | off-chain: **$0.06 owed**, nothing paid per call |
+| Forged session signature with copied headers | `HTTP 401 {"error":"bad_signature"}` |
+| Agent settles $0.06 in one USDT transfer, ERC-8021 tagged | [`0xd8977cc6…a3bb`](https://celoscan.io/tx/0xd8977cc609a07ff05a01712a4117467f30b47c36970a91844412bc0a5586a3bb), block 84206427 |
+| Seller credits only what the tx's `Transfer` logs say | `verifiedOnchainUsd 0.06` |
+| Owner revokes the key, account and registry legs in one tx | [`0xe18676f8…ed67`](https://celoscan.io/tx/0xe18676f89ab199e6e571021061e56bca02aaefb4f2cb7067858ef4c5da95ed67), block 84206436 |
+| The very next call | `HTTP 403 {"error":"no_altana_key"}` |
+
+Earlier build steps, still on chain:
 
 | Step | Transaction |
 |---|---|
-| Owner grants a session key: USDT `transfer` only, $5/day, 7 days, registered in the Celo KeyStore | [`0x81fa3278…bb1c`](https://celoscan.io/tx/0x81fa3278852e72abf118a3d6330fe9d2d8b40ee28bcde3184b9bbccaf9d5bb1c) |
-| 3 API calls on the tab → owes $0.06 | (off-chain, nothing to pay yet) |
-| Agent settles $0.06 in one USDT transfer, ERC-8021 tagged | [`0x7f89751b…c9c3`](https://celoscan.io/tx/0x7f89751bbdc5866e97e5a8f2de6abd0afa9da6607440120c6d35d100e4fdc9c3) |
-| Owner revokes the key | [`0x165b2756…f9fb`](https://celoscan.io/tx/0x165b2756e4de0a617ef144f6c4b01f3a79a044e35550cc1bc04d35e551e8f9fb) |
-| Next call | `HTTP 403 {"error":"no_altana_key"}` |
 | ERC-8004 identity minted through Altana `registerErc8004Agent` (agentId **10081**) | [`0xc9c9669c…5d45`](https://celoscan.io/tx/0xc9c9669cf24f7175a01fae78a1253f95f81c28904cb1f58ea609f2806bc85d45) |
 | Identity record published with its registration entry | [`0x7f7cabc8…779a`](https://celoscan.io/tx/0x7f7cabc873b0706a46a9278940c9b6ca59ae3d5cc42e515375630f5ab848779a) |
-| Second settlement, credited only after the seller read it from chain | [`0xc166e0c3…d7a3`](https://celoscan.io/tx/0xc166e0c366570071b36e966015e41ad890ee939d936ff24b107a85472d61d7a3) |
 
 **Live seller:** the `tab-api` endpoint in the agent's ERC-8004 record
 ([`0xb0795ac0…b197`](https://celoscan.io/tx/0xb0795ac0664099f61759dc18b26e742afa86947ad04e04fa35f8b545bff9b197)).
@@ -99,6 +108,18 @@ npm run agent -- revoke     # owner kills the key; the next call is refused
 npm run agent -- register   # ERC-8004 identity for the wallet
 ```
 
+Reproduce the whole demo scenario and check every hash it prints:
+
+```bash
+python3 evidence/run.py --seller http://127.0.0.1:8791   # writes evidence/run.json
+```
+
+It makes three calls, forges a signature, settles, revokes, then calls again —
+and re-reads every 32-byte hash it saw with `cast receipt`, keeping only real,
+successful transactions and checking the settlement for its ERC-8021 suffix. It
+exits non-zero unless all of its own checks pass. It revokes the key at the
+end, so grant a fresh one afterwards.
+
 The owner key has to be fresh: Altana delegates the owner's EOA with
 EIP-7702, and its first grant expects the account nonce to be 0. Fund it by
 sending to it, and don't send transactions from it yourself.
@@ -128,6 +149,12 @@ test/            unit tests
   anywhere else.
 - The ledger is a JSON file. A production seller would use a database and
   settle on a schedule.
+- Revocation is final onchain, but a seller reading through a lagging public RPC
+  can see it one block late and serve one more call. The runner waits for the
+  read to converge; a production seller should read at a fixed confirmation
+  depth.
+- Each session grant pays the KeyStore registration fee (quoted in USD, paid in
+  CELO), so rotating keys has a real cost. Sessions here are 10 days.
 - `REQUIRE_SELF=true` adds an optional Self Agent ID proof-of-human gate on
   top. It's off by default because TAB is meant to work without identity.
 

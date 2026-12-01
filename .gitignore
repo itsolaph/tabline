@@ -4,3 +4,6 @@ dist/
 .self/
 data/
 *.log
+evidence/run.json
+__pycache__/
+*.pyc
